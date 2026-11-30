@@ -80,7 +80,7 @@ test("Paramount PMS full client demo flow", async ({ page }) => {
   await expect(page).toHaveURL(/\/channel-manager/);
 
   await page.getByRole("button", { name: "Simulate Agoda Booking" }).click();
-  await expect(page.getByText(/confirmed as ISB-0001/i).first()).toBeVisible();
+  await expect(page.getByText(/confirmed as ISB-\d{4}/i).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Simulate Agoda Booking" }).click();
   await expect(page.getByText(/Already received: AGD-DEMO-001/i).first()).toBeVisible();

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/format";
 import { canAccessRoute } from "@/lib/rbac";
+import { usePmsStore } from "@/lib/store/usePmsStore";
 import type { UserRole } from "@/lib/types";
 
 interface NavItem {
@@ -49,6 +50,8 @@ const ADDONS_NAV: NavItem[] = [
 
 export function Sidebar({ role }: { role: UserRole }) {
   const pathname = usePathname();
+  const propertiesCount = usePmsStore((s) => s.properties.length);
+  const roomsCount = usePmsStore((s) => s.rooms.length);
 
   const visibleCore = CORE_NAV.filter((item) => canAccessRoute(role, item.href));
   const visibleAddons = ADDONS_NAV.filter((item) =>
@@ -126,7 +129,9 @@ export function Sidebar({ role }: { role: UserRole }) {
       <div className="border-t border-white/10 p-4 text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <BedDouble className="h-3.5 w-3.5 text-[#0E9AA7]" />
-          <span>2 Properties • 5 Rooms</span>
+          <span>
+            {propertiesCount} Properties • {roomsCount} Units
+          </span>
         </div>
       </div>
     </aside>
