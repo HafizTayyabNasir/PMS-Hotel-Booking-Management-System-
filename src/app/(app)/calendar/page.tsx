@@ -13,8 +13,9 @@ import {
 } from "@/lib/format";
 import { DEMO_RANGE_DAYS } from "@/lib/store/seed";
 import { isActiveBookingStatus } from "@/lib/domain/availability";
+import type { RoomCondition } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { StatusChip } from "@/components/ui/status-chip";
+import { useToast } from "@/components/ui/toast";
 
 const STATUS_BAR_STYLES: Record<string, string> = {
   Confirmed: "bg-[#0E9AA7] text-white border-[#0B838E]",
@@ -22,8 +23,25 @@ const STATUS_BAR_STYLES: Record<string, string> = {
   CheckedOut: "bg-slate-400 text-white border-slate-500",
 };
 
+const ROOM_NAME_COLORS: Record<RoomCondition, string> = {
+  Available: "text-emerald-700",
+  Clean: "text-[#0E9AA7]",
+  Occupied: "text-sky-700",
+  Dirty: "text-amber-700",
+  OutOfOrder: "text-rose-700",
+};
+
+const CONDITION_SELECT_STYLES: Record<RoomCondition, string> = {
+  Available: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Clean: "bg-teal-50 text-[#0E9AA7] border-teal-200",
+  Occupied: "bg-sky-50 text-sky-700 border-sky-200",
+  Dirty: "bg-amber-50 text-amber-800 border-amber-200",
+  OutOfOrder: "bg-rose-50 text-rose-700 border-rose-200",
+};
+
 export default function CalendarPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const properties = usePmsStore((s) => s.properties);
   const rooms = usePmsStore((s) => s.rooms);
   const roomTypes = usePmsStore((s) => s.roomTypes);
@@ -33,6 +51,7 @@ export default function CalendarPage() {
   const selectedStartDate = usePmsStore((s) => s.selectedStartDate);
   const setSelectedStartDate = usePmsStore((s) => s.setSelectedStartDate);
   const openNewBookingDrawer = usePmsStore((s) => s.openNewBookingDrawer);
+  const updateRoomCondition = usePmsStore((s) => s.updateRoomCondition);
 
   const activeProperty =
     properties.find((p) => p.id === selectedPropertyId) ?? properties[0];
@@ -123,8 +142,8 @@ export default function CalendarPage() {
         <table className="w-full min-w-[760px] border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="w-48 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Room
+              <th className="w-60 min-w-[220px] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Room & Housekeeping
               </th>
               {dates.map((d) => (
                 <th
@@ -143,15 +162,44 @@ export default function CalendarPage() {
 
               return (
                 <tr key={room.id} className="h-16">
-                  <td className="px-4 py-2">
+                  <td className="px-4 py-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-semibold text-slate-900">
+                      <div className="min-w-0">
+                        <div
+                          className={cn(
+                            "text-sm font-bold whitespace-nowrap",
+                            ROOM_NAME_COLORS[room.condition]
+                          )}
+                        >
                           Room {room.number}
                         </div>
-                        <div className="text-xs text-slate-500">{rt?.name}</div>
+                        <div className="truncate text-xs text-slate-500">
+                          {rt?.name}
+                        </div>
                       </div>
-                      <StatusChip status={room.condition} />
+                      <select
+                        aria-label={`Housekeeping status for Room ${room.number}`}
+                        value={room.condition}
+                        onChange={(e) => {
+                          const next = e.target.value as RoomCondition;
+                          const res = updateRoomCondition(room.id, next);
+                          toast({
+                            title: "Housekeeping Updated",
+                            description: res.message,
+                            type: res.ok ? "success" : "error",
+                          });
+                        }}
+                        className={cn(
+                          "h-7 rounded-full border px-2 text-[11px] font-semibold focus:outline-none cursor-pointer",
+                          CONDITION_SELECT_STYLES[room.condition]
+                        )}
+                      >
+                        <option value="Available">Available</option>
+                        <option value="Clean">Clean</option>
+                        <option value="Dirty">Dirty</option>
+                        <option value="Occupied">Occupied</option>
+                        <option value="OutOfOrder">Out of Order</option>
+                      </select>
                     </div>
                   </td>
 
