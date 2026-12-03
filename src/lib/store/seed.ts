@@ -551,6 +551,164 @@ export function createSeedState(): PmsDataState {
       notes: "VIP executive arrival.",
       createdAt: "2026-12-09T18:00:00.000Z",
     },
+    {
+      id: "res-khi-0009",
+      ref: "KHI-0009",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-105",
+      guestId: "gst-demo-l",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-12",
+      nightlyRate: 8000,
+      source: "BookingCom",
+      externalRef: "BDC-KHI-9011",
+      status: "CheckedIn",
+      notes: "Corporate group check-in.",
+      createdAt: "2026-12-08T14:00:00.000Z",
+    },
+    {
+      id: "res-khi-0010",
+      ref: "KHI-0010",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-106",
+      guestId: "gst-demo-m",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-13",
+      nightlyRate: 8000,
+      source: "Direct",
+      status: "CheckedIn",
+      notes: "Weekend stay in Karachi.",
+      createdAt: "2026-12-09T10:00:00.000Z",
+    },
+    {
+      id: "res-khi-0011",
+      ref: "KHI-0011",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-107",
+      guestId: "gst-demo-n",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-14",
+      nightlyRate: 8000,
+      source: "Direct",
+      status: "Confirmed",
+      notes: "Arriving evening flight.",
+      createdAt: "2026-12-09T19:00:00.000Z",
+    },
+    {
+      id: "res-khi-0012",
+      ref: "KHI-0012",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-a103",
+      guestId: "gst-demo-o",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-15",
+      nightlyRate: 10500,
+      source: "Agoda",
+      externalRef: "AGD-KHI-5520",
+      status: "Confirmed",
+      notes: "Extended Studio Apartment stay.",
+      createdAt: "2026-12-09T20:00:00.000Z",
+    },
+    {
+      id: "res-khi-0013",
+      ref: "KHI-0013",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-f202",
+      guestId: "gst-demo-b",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-13",
+      nightlyRate: 14500,
+      source: "WalkIn",
+      status: "CheckedIn",
+      notes: "Two Bed Flat corporate family.",
+      createdAt: "2026-12-10T07:30:00.000Z",
+    },
+    {
+      id: "res-khi-0014",
+      ref: "KHI-0014",
+      propertyId: "prop-khi",
+      roomId: "rm-khi-f203",
+      guestId: "gst-demo-d",
+      checkIn: "2026-12-12",
+      checkOut: "2026-12-15",
+      nightlyRate: 14500,
+      source: "Direct",
+      status: "Confirmed",
+      notes: "Confirmed Two Bed Flat.",
+      createdAt: "2026-12-09T21:00:00.000Z",
+    },
+    {
+      id: "res-isb-0005",
+      ref: "ISB-0005",
+      propertyId: "prop-isb",
+      roomId: "rm-isb-f303",
+      guestId: "gst-demo-h",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-12",
+      nightlyRate: 18500,
+      source: "BookingCom",
+      externalRef: "BDC-ISB-7712",
+      status: "Confirmed",
+      notes: "Three Bed Flat arrival.",
+      createdAt: "2026-12-09T11:30:00.000Z",
+    },
+    {
+      id: "res-isb-0006",
+      ref: "ISB-0006",
+      propertyId: "prop-isb",
+      roomId: "rm-isb-s403",
+      guestId: "gst-demo-i",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-13",
+      nightlyRate: 16000,
+      source: "Direct",
+      status: "CheckedIn",
+      notes: "VIP Family Suite in-house.",
+      createdAt: "2026-12-09T08:00:00.000Z",
+    },
+    {
+      id: "res-isb-0007",
+      ref: "ISB-0007",
+      propertyId: "prop-isb",
+      roomId: "rm-isb-s404",
+      guestId: "gst-demo-l",
+      checkIn: "2026-12-08",
+      checkOut: "2026-12-10",
+      nightlyRate: 16000,
+      source: "WalkIn",
+      status: "CheckedOut",
+      notes: "Settled and checked out.",
+      createdAt: "2026-12-08T12:00:00.000Z",
+    },
+    {
+      id: "res-isb-0008",
+      ref: "ISB-0008",
+      propertyId: "prop-isb",
+      roomId: "rm-isb-f305",
+      guestId: "gst-demo-m",
+      checkIn: "2026-12-09",
+      checkOut: "2026-12-10",
+      nightlyRate: 18500,
+      source: "Agoda",
+      externalRef: "AGD-ISB-1109",
+      status: "CheckedOut",
+      notes: "Settled via Bank Transfer.",
+      createdAt: "2026-12-09T09:00:00.000Z",
+    },
+    {
+      id: "res-isb-0009",
+      ref: "ISB-0009",
+      propertyId: "prop-isb",
+      roomId: "rm-isb-s406",
+      guestId: "gst-demo-g",
+      checkIn: "2026-12-10",
+      checkOut: "2026-12-11",
+      nightlyRate: 16000,
+      source: "Direct",
+      status: "NoShow",
+      notes: "Guest did not arrive.",
+      createdAt: "2026-12-08T17:00:00.000Z",
+    },
   ];
 
   const folios: Folio[] = reservations.map((res) => {
@@ -558,13 +716,103 @@ export function createSeedState(): PmsDataState {
     if (res.id === "res-khi-0002") {
       return {
         ...base,
+        charges: [
+          ...base.charges,
+          {
+            id: "chg-seed-khi2-svc",
+            description: "Airport Pick-up Transfer",
+            amount: 3500,
+            category: "Service",
+            at: "2026-12-10T09:00:00.000Z",
+          },
+        ],
         payments: [
           {
             id: "pay-seed-khi-1",
             folioId: base.id,
-            amount: 10000,
+            amount: 15000,
             method: "Card",
             at: "2026-12-10T10:00:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-khi-0006") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-khi-6",
+            folioId: base.id,
+            amount: 12000,
+            method: "Cash",
+            at: "2026-12-10T11:30:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-khi-0007") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-khi-7",
+            folioId: base.id,
+            amount: 25000,
+            method: "BankTransfer",
+            at: "2026-12-10T12:15:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-khi-0009") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-khi-9",
+            folioId: base.id,
+            amount: 17600,
+            method: "Card",
+            at: "2026-12-10T13:00:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-khi-0010") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-khi-10",
+            folioId: base.id,
+            amount: 10000,
+            method: "Cash",
+            at: "2026-12-10T13:30:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-khi-0013") {
+      return {
+        ...base,
+        charges: [
+          ...base.charges,
+          {
+            id: "chg-seed-khi13-svc",
+            description: "Extra Bed & Breakfast Package",
+            amount: 4500,
+            category: "Service",
+            at: "2026-12-10T08:00:00.000Z",
+          },
+        ],
+        payments: [
+          {
+            id: "pay-seed-khi-13",
+            folioId: base.id,
+            amount: 30000,
+            method: "Card",
+            at: "2026-12-10T09:45:00.000Z",
           },
         ],
       };
@@ -576,9 +824,69 @@ export function createSeedState(): PmsDataState {
           {
             id: "pay-seed-isb-1",
             folioId: base.id,
-            amount: 25000,
+            amount: 35000,
             method: "BankTransfer",
             at: "2026-12-10T11:00:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-isb-0003") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-isb-3",
+            folioId: base.id,
+            amount: 40000,
+            method: "Card",
+            at: "2026-12-10T14:00:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-isb-0006") {
+      return {
+        ...base,
+        payments: [
+          {
+            id: "pay-seed-isb-6",
+            folioId: base.id,
+            amount: 20000,
+            method: "Cash",
+            at: "2026-12-10T15:00:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-isb-0007") {
+      return {
+        ...base,
+        invoiceNo: "INV-ISB-0001",
+        issuedAt: "2026-12-10T11:00:00.000Z",
+        payments: [
+          {
+            id: "pay-seed-isb-7",
+            folioId: base.id,
+            amount: 35200,
+            method: "Card",
+            at: "2026-12-10T10:55:00.000Z",
+          },
+        ],
+      };
+    }
+    if (res.id === "res-isb-0008") {
+      return {
+        ...base,
+        invoiceNo: "INV-ISB-0002",
+        issuedAt: "2026-12-10T10:30:00.000Z",
+        payments: [
+          {
+            id: "pay-seed-isb-8",
+            folioId: base.id,
+            amount: 20350,
+            method: "BankTransfer",
+            at: "2026-12-10T10:25:00.000Z",
           },
         ],
       };

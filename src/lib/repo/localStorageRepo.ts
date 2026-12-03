@@ -1,7 +1,7 @@
 import { createSeedState, type PmsDataState } from "../store/seed";
 import type { PmsRepository } from "./types";
 
-export const STORAGE_KEY = "paramount_pms_v1";
+export const STORAGE_KEY = "paramount_pms_v2";
 
 export const localStorageRepo: PmsRepository = {
   load(): PmsDataState | null {

@@ -3,8 +3,12 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import {
+  Area,
+  AreaChart,
   BarChart,
   Bar,
+  CartesianGrid,
+  Legend,
   XAxis,
   YAxis,
   Tooltip,
@@ -21,17 +25,28 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { usePmsStore } from "@/lib/store/usePmsStore";
-import { formatDateDisplay, formatPKR } from "@/lib/format";
+import {
+  addDaysToDate,
+  formatDateDisplay,
+  formatDateShort,
+  formatPKR,
+  getDateRangeArray,
+} from "@/lib/format";
+import { DEMO_RANGE_DAYS } from "@/lib/store/seed";
 import { calculateFolioTotals } from "@/lib/domain/folio";
-import { isRoomAvailable } from "@/lib/domain/availability";
-import { addDaysToDate } from "@/lib/format";
+import {
+  isActiveBookingStatus,
+  isRoomAvailable,
+} from "@/lib/domain/availability";
 import { StatusChip } from "@/components/ui/status-chip";
 
 const SOURCE_COLORS = ["#0E9AA7", "#0F1F3D", "#64748B", "#F59E0B"];
+const PAYMENT_COLORS = ["#0E9AA7", "#10B981", "#0F1F3D"];
 
 export default function DashboardPage() {
   const properties = usePmsStore((s) => s.properties);
   const rooms = usePmsStore((s) => s.rooms);
+  const roomTypes = usePmsStore((s) => s.roomTypes);
   const reservations = usePmsStore((s) => s.reservations);
   const folios = usePmsStore((s) => s.folios);
   const guests = usePmsStore((s) => s.guests);
@@ -67,15 +82,35 @@ export default function DashboardPage() {
         : 0;
 
     let totalRevenue = 0;
+    let totalPaid = 0;
     let outstandingBalance = 0;
+    const paymentMethodMap = new Map<string, number>([
+      ["Cash", 0],
+      ["Card", 0],
+      ["Bank Transfer", 0],
+    ]);
+
     for (const f of scopedFolios) {
       const r = scopedRes.find((x) => x.id === f.reservationId);
       if (r && (r.status === "Cancelled" || r.status === "NoShow")) continue;
       const t = calculateFolioTotals(f);
       totalRevenue += t.total;
+      totalPaid += t.paid;
       outstandingBalance += t.balance;
+      for (const p of f.payments) {
+        const label = p.method === "BankTransfer" ? "Bank Transfer" : p.method;
+        paymentMethodMap.set(
+          label,
+          (paymentMethodMap.get(label) ?? 0) + p.amount
+        );
+      }
     }
 
+    const paymentMethodData = Array.from(paymentMethodMap.entries())
+      .map(([name, value]) => ({ name, value }))
+      .filter((x) => x.value > 0);
+
+    // 1. Property comparison (Revenue, Collected, Outstanding)
     const byProperty = properties.map((p) => {
       const pRooms = rooms.filter((r) => r.propertyId === p.id);
       const pRes = reservations.filter((r) => r.propertyId === p.id);
@@ -87,24 +122,47 @@ export default function DashboardPage() {
           ? Math.round(((pRooms.length - pAvail) / pRooms.length) * 100)
           : 0;
       const pResIds = new Set(pRes.map((r) => r.id));
-      const pRev = folios
-        .filter((f) => pResIds.has(f.reservationId))
-        .reduce((sum, f) => {
-          const r = pRes.find((x) => x.id === f.reservationId);
-          if (r && (r.status === "Cancelled" || r.status === "NoShow"))
-            return sum;
-          return sum + calculateFolioTotals(f).total;
-        }, 0);
+      let pRev = 0;
+      let pPaid = 0;
+      let pBal = 0;
+      for (const f of folios) {
+        if (!pResIds.has(f.reservationId)) continue;
+        const r = pRes.find((x) => x.id === f.reservationId);
+        if (r && (r.status === "Cancelled" || r.status === "NoShow")) continue;
+        const tot = calculateFolioTotals(f);
+        pRev += tot.total;
+        pPaid += tot.paid;
+        pBal += tot.balance;
+      }
 
       return {
         name: p.city,
         occupancy: pOcc,
         revenue: pRev,
-        rooms: pRooms.length,
-        available: pAvail,
+        collected: pPaid,
+        balance: pBal,
       };
     });
 
+    // 2. 7-Day Occupancy Trend
+    const dates = getDateRangeArray(selectedStartDate, DEMO_RANGE_DAYS);
+    const occupancyTrend = dates.map((d) => {
+      const activeUnits = scopedRes.filter(
+        (r) =>
+          isActiveBookingStatus(r.status) && d >= r.checkIn && d < r.checkOut
+      ).length;
+      const pct =
+        scopedRooms.length > 0
+          ? Math.round((activeUnits / scopedRooms.length) * 100)
+          : 0;
+      return {
+        date: formatDateShort(d),
+        bookedUnits: activeUnits,
+        occupancyPct: pct,
+      };
+    });
+
+    // 3. Bookings by Source
     const sourceMap = new Map<string, number>();
     for (const r of scopedRes) {
       if (r.status === "Cancelled" || r.status === "NoShow") continue;
@@ -121,6 +179,37 @@ export default function DashboardPage() {
       value,
     }));
 
+    // 4. Housekeeping / Room Condition Breakdown
+    const conditionCounts = new Map<string, number>([
+      ["Available", 0],
+      ["Occupied", 0],
+      ["Clean", 0],
+      ["Dirty", 0],
+      ["Out of Order", 0],
+    ]);
+    for (const rm of scopedRooms) {
+      const label = rm.condition === "OutOfOrder" ? "Out of Order" : rm.condition;
+      conditionCounts.set(label, (conditionCounts.get(label) ?? 0) + 1);
+    }
+    const conditionData = Array.from(conditionCounts.entries()).map(
+      ([name, count]) => ({ name, count })
+    );
+
+    // 5. Revenue by Room / Flat Category
+    const categoryRevMap = new Map<string, number>();
+    for (const f of scopedFolios) {
+      const r = scopedRes.find((x) => x.id === f.reservationId);
+      if (!r || r.status === "Cancelled" || r.status === "NoShow") continue;
+      const rm = rooms.find((x) => x.id === r.roomId);
+      const rt = roomTypes.find((x) => x.id === rm?.roomTypeId);
+      const rtName = rt?.name ?? "Other";
+      const tot = calculateFolioTotals(f).total;
+      categoryRevMap.set(rtName, (categoryRevMap.get(rtName) ?? 0) + tot);
+    }
+    const categoryRevenueData = Array.from(categoryRevMap.entries()).map(
+      ([name, revenue]) => ({ name, revenue })
+    );
+
     return {
       arrivals,
       departures,
@@ -129,13 +218,19 @@ export default function DashboardPage() {
       totalRooms: scopedRooms.length,
       occupancyPct,
       totalRevenue,
+      totalPaid,
       outstandingBalance,
       byProperty,
+      occupancyTrend,
       sourceData,
+      paymentMethodData,
+      conditionData,
+      categoryRevenueData,
     };
   }, [
     properties,
     rooms,
+    roomTypes,
     reservations,
     folios,
     selectedPropertyId,
@@ -198,20 +293,20 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="mt-0.5 text-[11px] text-slate-400">
-            Free rooms on {formatDateDisplay(selectedStartDate)}
+            Free units on {formatDateDisplay(selectedStartDate)}
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Total Revenue</span>
+            <span>Total Billed Revenue</span>
             <TrendingUp className="h-4 w-4 text-[#0E9AA7]" />
           </div>
           <div className="mt-2 text-xl font-bold text-slate-900">
             {formatPKR(metrics.totalRevenue)}
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-400">
-            Active & checked-out folios
+          <div className="mt-0.5 text-[11px] text-emerald-700">
+            Collected: {formatPKR(metrics.totalPaid)}
           </div>
         </div>
 
@@ -229,36 +324,88 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Charts */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+      {/* Row 1 Charts: 7-Day Occupancy Trend + Revenue vs Collected by Property */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-slate-900">
-            Revenue by Property (PKR)
+            7-Day Booked Units Trend
           </h2>
+          <p className="text-xs text-slate-500">
+            Daily occupied & confirmed units across selected property scope
+          </p>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics.byProperty}>
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip
-                  formatter={(value) => formatPKR(Number(value ?? 0))}
+              <AreaChart data={metrics.occupancyTrend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Area
+                  type="monotone"
+                  dataKey="bookedUnits"
+                  name="Booked Units"
+                  stroke="#0E9AA7"
+                  fill="#0E9AA7"
+                  fillOpacity={0.2}
                 />
-                <Bar dataKey="revenue" fill="#0E9AA7" radius={[6, 6, 0, 0]} />
-              </BarChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-slate-900">
+            Revenue, Collected & Balance by Property (PKR)
+          </h2>
+          <p className="text-xs text-slate-500">
+            Karachi vs. Islamabad financial comparison
+          </p>
+          <div className="mt-4 h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={metrics.byProperty}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip
+                  formatter={(value) => formatPKR(Number(value ?? 0))}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar
+                  dataKey="revenue"
+                  name="Total Billed"
+                  fill="#0F1F3D"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="collected"
+                  name="Collected"
+                  fill="#0E9AA7"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="balance"
+                  name="Outstanding"
+                  fill="#F59E0B"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2 Charts: Bookings by Source + Payments by Method + Room Condition */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-slate-900">
             Bookings by Source
           </h2>
           {metrics.sourceData.length === 0 ? (
-            <div className="flex h-64 items-center justify-center text-xs text-slate-400">
+            <div className="flex h-60 items-center justify-center text-xs text-slate-400">
               No active bookings yet.
             </div>
           ) : (
-            <div className="mt-4 h-64 w-full">
+            <div className="mt-3 h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -267,7 +414,8 @@ export default function DashboardPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={75}
+                    innerRadius={42}
+                    outerRadius={72}
                     label={({ name, value }) => `${name} (${value})`}
                   >
                     {metrics.sourceData.map((_, idx) => (
@@ -282,6 +430,91 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </div>
           )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-slate-900">
+            Payments by Method (PKR)
+          </h2>
+          {metrics.paymentMethodData.length === 0 ? (
+            <div className="flex h-60 items-center justify-center text-xs text-slate-400">
+              No payments recorded yet.
+            </div>
+          ) : (
+            <div className="mt-3 h-60 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={metrics.paymentMethodData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={42}
+                    outerRadius={72}
+                    label={({ name }) => name}
+                  >
+                    {metrics.paymentMethodData.map((_, idx) => (
+                      <Cell
+                        key={idx}
+                        fill={PAYMENT_COLORS[idx % PAYMENT_COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value) => formatPKR(Number(value ?? 0))}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-slate-900">
+            Room Housekeeping Status
+          </h2>
+          <div className="mt-3 h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={metrics.conditionData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar
+                  dataKey="count"
+                  name="Units"
+                  fill="#0E9AA7"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 3 Chart: Revenue by Room / Flat Category */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="text-sm font-semibold text-slate-900">
+          Revenue by Room & Flat Category (PKR)
+        </h2>
+        <div className="mt-4 h-60 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={metrics.categoryRevenueData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 11 }} />
+              <Tooltip
+                formatter={(value) => formatPKR(Number(value ?? 0))}
+              />
+              <Bar
+                dataKey="revenue"
+                name="Revenue"
+                fill="#0F1F3D"
+                radius={[6, 6, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
@@ -299,7 +532,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="mt-3 divide-y divide-slate-100 text-sm">
-          {reservations.slice(0, 5).map((r) => {
+          {reservations.slice(0, 6).map((r) => {
             const g = guests.find((x) => x.id === r.guestId);
             const p = properties.find((x) => x.id === r.propertyId);
             const rm = rooms.find((x) => x.id === r.roomId);
