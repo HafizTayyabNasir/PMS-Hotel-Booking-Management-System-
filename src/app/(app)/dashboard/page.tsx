@@ -42,6 +42,21 @@ import { StatusChip } from "@/components/ui/status-chip";
 
 const SOURCE_COLORS = ["#0E9AA7", "#0F1F3D", "#64748B", "#F59E0B"];
 const PAYMENT_COLORS = ["#0E9AA7", "#10B981", "#0F1F3D"];
+const CATEGORY_BAR_COLORS = [
+  "#0E9AA7",
+  "#6366F1",
+  "#10B981",
+  "#F59E0B",
+  "#0284C7",
+  "#0F1F3D",
+];
+const CONDITION_BAR_COLORS: Record<string, string> = {
+  Available: "#10B981",
+  Occupied: "#0284C7",
+  Clean: "#0E9AA7",
+  Dirty: "#F59E0B",
+  "Out of Order": "#E11D48",
+};
 
 export default function DashboardPage() {
   const properties = usePmsStore((s) => s.properties);
@@ -481,12 +496,14 @@ export default function DashboardPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar
-                  dataKey="count"
-                  name="Units"
-                  fill="#0E9AA7"
-                  radius={[4, 4, 0, 0]}
-                />
+                <Bar dataKey="count" name="Units" radius={[4, 4, 0, 0]}>
+                  {metrics.conditionData.map((entry, idx) => (
+                    <Cell
+                      key={idx}
+                      fill={CONDITION_BAR_COLORS[entry.name] ?? "#0E9AA7"}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -507,12 +524,14 @@ export default function DashboardPage() {
               <Tooltip
                 formatter={(value) => formatPKR(Number(value ?? 0))}
               />
-              <Bar
-                dataKey="revenue"
-                name="Revenue"
-                fill="#0F1F3D"
-                radius={[6, 6, 0, 0]}
-              />
+              <Bar dataKey="revenue" name="Revenue" radius={[6, 6, 0, 0]}>
+                {metrics.categoryRevenueData.map((_, idx) => (
+                  <Cell
+                    key={idx}
+                    fill={CATEGORY_BAR_COLORS[idx % CATEGORY_BAR_COLORS.length]}
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
