@@ -1,5 +1,5 @@
-import { PublicHotelWebsite } from "@/components/website/public-hotel-website";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <PublicHotelWebsite />;
+  redirect("/login");
 }

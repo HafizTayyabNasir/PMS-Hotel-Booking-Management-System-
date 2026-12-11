@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Globe,
   LogOut,
   Plus,
   RotateCcw,
@@ -173,13 +171,6 @@ export function Topbar() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/"
-            className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:inline-flex"
-          >
-            <Globe className="h-3.5 w-3.5 text-[#0E9AA7]" />
-            Public Website
-          </Link>
           <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 sm:inline-flex">
             Demo Data
           </span>

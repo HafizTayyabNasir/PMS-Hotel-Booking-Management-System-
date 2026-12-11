@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Building2, KeyRound, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { Building2, KeyRound, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { usePmsStore } from "@/lib/store/usePmsStore";
 import { getDefaultRouteForRole } from "@/lib/rbac";
 import type { UserRole } from "@/lib/types";
@@ -143,16 +142,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-4 text-xs">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 font-medium text-[#0E9AA7] hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Public Hotel Website
-        </Link>
-      </div>
-      <p className="mt-3 text-center text-xs text-slate-400">
+      <p className="mt-4 text-center text-xs text-slate-400">
         Demo data only — Karachi & Islamabad properties. Stored locally in your
         browser.
       </p>
